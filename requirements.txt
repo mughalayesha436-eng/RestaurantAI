@@ -1,0 +1,11 @@
+
+streamlit
+groq
+google-genai
+gspread
+google-auth
+python-dotenv
+pandas
+reportlab
+streamlit-mic-recorder
+SpeechRecognition
