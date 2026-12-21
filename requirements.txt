@@ -1,4 +1,3 @@
-
 streamlit
 groq
 google-genai
@@ -9,3 +8,5 @@ pandas
 reportlab
 streamlit-mic-recorder
 SpeechRecognition
+torch
+transformers
