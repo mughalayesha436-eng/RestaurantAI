@@ -1,11 +1,13 @@
+
 import gspread
 import streamlit as st
 
 from config import GOOGLE_SHEET_ID, GOOGLE_CREDENTIALS_FILE
 
 
+@st.cache_resource
 def connect_to_google_sheets():
-    """Connect using Streamlit Cloud Secrets or local credentials.json."""
+    """Create and reuse the Google Sheets connection."""
     try:
         try:
             credentials = st.secrets["gcp_service_account"]
@@ -21,8 +23,7 @@ def connect_to_google_sheets():
                 filename=GOOGLE_CREDENTIALS_FILE
             )
 
-        spreadsheet = client.open_by_key(GOOGLE_SHEET_ID)
-        return spreadsheet
+        return client.open_by_key(GOOGLE_SHEET_ID)
 
     except Exception as error:
         raise Exception(
@@ -41,23 +42,36 @@ def get_worksheet(sheet_name):
         ) from error
 
 
+@st.cache_data(ttl=60, show_spinner=False)
 def get_sheet_data(sheet_name):
+    """Cache sheet records for 60 seconds to reduce API reads."""
     worksheet = get_worksheet(sheet_name)
     return worksheet.get_all_records()
 
 
+def clear_sheet_cache():
+    """Clear cached sheet records after data changes."""
+    get_sheet_data.clear()
+
+
 def append_sheet_data(sheet_name, row_data):
     worksheet = get_worksheet(sheet_name)
+
     worksheet.append_row(
         row_data,
         value_input_option="USER_ENTERED"
     )
+
+    clear_sheet_cache()
     return True
 
 
 def update_sheet_cell(sheet_name, row, column, value):
     worksheet = get_worksheet(sheet_name)
+
     worksheet.update_cell(row, column, value)
+
+    clear_sheet_cache()
     return True
 
 
